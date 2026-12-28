@@ -722,6 +722,16 @@ uniform_log = false
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ff7_fps_limiter = 1
 
+# Battle animation FPS
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Pose rate of the 3D models in battle. Only used when ff7_fps_limiter is set to 2 (30 FPS) or 3 (60 FPS).
+# Available choices are:
+# - 0: Default ( one pose per frame, requires interpolated battle animation files )
+# - 15: Original ( holds each pose like on PSX, while menus and camera use the full frame rate )
+# PLEASE NOTE: 15 REQUIRES THE ORIGINAL BATTLE ANIMATION FILES. Do not use it together with 30/60 FPS or duplicated-pose battle animation mods.
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ff7_battle_animation_fps = 0
+
 # Allow the sfx footstep sound to be played everytime you move in fields
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ff7_footsteps = false

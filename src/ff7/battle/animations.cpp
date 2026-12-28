@@ -34,6 +34,7 @@
 #include "defs.h"
 #include "effect.h"
 #include "menu.h"
+#include "pose_hold.h"
 #include "../widescreen.h"
 
 namespace ff7::battle
@@ -51,6 +52,8 @@ std::array<AuxiliaryEffectHandler, 10> aux_effect10_handler;
 
 std::shared_ptr<EffectDecorator> currentEffectDecorator;
 bool isAddFunctionDisabled = false;
+
+std::array<PoseHold, 10> pose_holds;
 
 byte getActorIdleAnimScript(byte actorID)
 {
@@ -77,6 +80,58 @@ byte *getAnimScriptPointer(byte **ptrToScriptTable, battle_model_state &ownerMod
         scriptPtr = ff7_externals.animation_script_pointers[ownerModelState.animScriptIndex - 0x2E];
     }
     return scriptPtr;
+}
+
+void update_3d_model_pose(short actorID, int param_2, int param_3)
+{
+    ((void (*)(short, int, int))ff7_externals.battle_update_3d_model_data)(actorID, param_2, param_3);
+}
+
+void hold_3d_model_pose(short actorID, int param_2, int param_3, int elapsedFrames)
+{
+    battle_model_state &modelState = *getBattleModelState(actorID);
+    pose_holds[actorID].tick(battle_frame_multiplier, modelState.modelDataPtr, modelState.runningAnimIdx, modelState.isScriptExecuting, getSmallBattleModelState(actorID)->field_36, elapsedFrames, [&]() { update_3d_model_pose(actorID, param_2, param_3); });
+}
+
+void update_3d_model_pose_held(short actorID, int param_2, int param_3)
+{
+    hold_3d_model_pose(actorID, param_2, param_3, 1);
+}
+
+void update_3d_model_pose_held_slow(short actorID, int param_2, int param_3)
+{
+    // The game calls this every other frame
+    hold_3d_model_pose(actorID, param_2, param_3, 2);
+}
+
+void update_3d_model_pose_held_haste(short actorID, int param_2, int param_3)
+{
+    pose_holds[actorID].repeat(getBattleModelState(actorID)->isScriptExecuting, [&]() { update_3d_model_pose(actorID, param_2, param_3); });
+}
+
+void pose_hold_hook_init()
+{
+    const std::array<std::pair<uint32_t, void *>, 6> calls = {{
+        {0x4C06, (void *)update_3d_model_pose_held},       // not idle
+        {0x4C42, (void *)update_3d_model_pose_held},       // idle
+        {0x4C5C, (void *)update_3d_model_pose_held},       // idle, haste (first update)
+        {0x4C71, (void *)update_3d_model_pose_held_haste}, // idle, haste (second update)
+        {0x4C96, (void *)update_3d_model_pose_held_slow},  // idle, slow
+        {0x4CD9, (void *)update_3d_model_pose_held},       // idle, stopped
+    }};
+
+    for (const auto &[offset, function] : calls)
+    {
+        if (get_relative_call(ff7_externals.run_animation_script, offset) != ff7_externals.battle_update_3d_model_data)
+        {
+            ffnx_error("%s: unexpected code in this game version, ff7_battle_animation_fps is ignored\n", __func__);
+            ff7_battle_animation_fps = 0;
+            return;
+        }
+    }
+
+    for (const auto &[offset, function] : calls)
+        replace_call_function(ff7_externals.run_animation_script + offset, function);
 }
 
 void run_animation_script(byte actorID, byte **ptrToScriptTable)
@@ -222,6 +277,10 @@ void run_animation_script(byte actorID, byte **ptrToScriptTable)
             }
         }
     }
+
+    // The script starts a new animation as soon as the current one has ended or has been cancelled
+    if (!*ff7_externals.g_is_battle_paused && (getBattleModelState(actorID)->isScriptExecuting || (getBattleModelState(actorID)->modelEffectFlags & 1)))
+        pose_holds[actorID].restart();
 
     // execute original run animation script
     ((void (*)(byte, byte **))ff7_externals.run_animation_script)(actorID, ptrToScriptTable);
@@ -1110,7 +1169,10 @@ void battleground_shake_train()
 void animations_hook_init()
 {
     // 3d model animation
-    if (ff7_fps_limiter == FPS_LIMITER_30FPS)
+    if (ff7_battle_animation_fps == 15)
+        pose_hold_hook_init();
+
+    if (ff7_fps_limiter == FPS_LIMITER_30FPS && ff7_battle_animation_fps != 15)
     {
         patch_multiply_code<byte>(ff7_externals.battle_update_3d_model_data + 0x13E, battle_frame_multiplier);
         patch_multiply_code<byte>(ff7_externals.battle_update_3d_model_data + 0x316, battle_frame_multiplier);

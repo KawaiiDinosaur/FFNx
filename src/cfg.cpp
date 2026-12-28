@@ -131,6 +131,7 @@ double speedhack_min;
 bool enable_animated_textures;
 std::vector<std::string> disable_animated_textures_on_field;
 long ff7_fps_limiter;
+long ff7_battle_animation_fps;
 bool ff7_psx_mode;
 bool ff7_psx_crop_overscan;
 bool ff7_footsteps;
@@ -319,6 +320,7 @@ void read_cfg()
     enable_animated_textures = config["enable_animated_textures"].value_or(false);
     disable_animated_textures_on_field = get_string_or_array_of_strings(config["disable_animated_textures_on_field"]);
     ff7_fps_limiter = config["ff7_fps_limiter"].value_or(FPS_LIMITER_DEFAULT);
+    ff7_battle_animation_fps = config["ff7_battle_animation_fps"].value_or(0);
     ff7_psx_mode = !ff8 && config["ff7_psx_mode"].value_or(false);
     ff7_psx_crop_overscan = config["ff7_psx_crop_overscan"].value_or(true);
     ff7_footsteps = config["ff7_footsteps"].value_or(false);
@@ -381,6 +383,10 @@ void read_cfg()
         ff7_fps_limiter = FPS_LIMITER_ORIGINAL;
     else if (ff7_fps_limiter > FPS_LIMITER_60FPS)
         ff7_fps_limiter = FPS_LIMITER_60FPS;
+
+    // Only the original pose rate is supported; anything else keeps the default behavior
+    if (ff7_battle_animation_fps != 15)
+        ff7_battle_animation_fps = 0;
 
     if (ff8_fps_limiter < FPS_LIMITER_ORIGINAL)
         ff8_fps_limiter = FPS_LIMITER_ORIGINAL;

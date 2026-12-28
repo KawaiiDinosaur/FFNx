@@ -148,6 +148,7 @@ extern double speedhack_min;
 extern bool enable_animated_textures;
 extern std::vector<std::string> disable_animated_textures_on_field;
 extern long ff7_fps_limiter;
+extern long ff7_battle_animation_fps;
 extern bool ff7_psx_mode;
 extern bool ff7_psx_crop_overscan;
 extern bool ff7_footsteps;
