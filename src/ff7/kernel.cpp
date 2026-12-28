@@ -20,8 +20,11 @@
 //    GNU General Public License for more details.                          //
 /****************************************************************************/
 
+#include "../cfg.h"
 #include "../ff7.h"
+#include "../globals.h"
 #include "../log.h"
+#include "font_width.h"
 
 #define FF7_KERNEL_NUM_SECTIONS 27
 
@@ -69,6 +72,10 @@ char *kernel2_get_text(uint32_t section_base, uint32_t string_id, uint32_t secti
 void ff7_load_kernel2_wrapper(char *filename)
 {
     ff7_externals.kernel_load_kernel2(filename);
+
+    // kernel_init loads WINDOW.BIN before KERNEL2.BIN, so the glyph spacing table is ready
+    if (!ff7_japanese_edition && !ff7_multibyte_font && ff7::fix_wide_letter_advances(*ff7_externals.g_text_spacing_DB958C))
+        ffnx_info("Fixed the spacing of the letters M, W, m and w\n");
 
     char chunk_file[1024]{0};
     uint32_t chunk_size = 0;

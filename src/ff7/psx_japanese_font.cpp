@@ -15,6 +15,7 @@
 #include "../log.h"
 #include "../utils.h"
 #include "defs.h"
+#include "font_width.h"
 
 CMRC_DECLARE(FFNx);
 
@@ -367,6 +368,8 @@ void load_psx_window()
         psx_window = ff7::decode_window(bytes, error, 2);
         if (!psx_window)
             ffnx_error("Could not load Western PSX window archive: %s\n", error.c_str());
+        else
+            ff7::fix_wide_letter_advances(psx_window->spacing.data());
         return;
     }
 
