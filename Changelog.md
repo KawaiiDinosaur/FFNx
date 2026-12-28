@@ -7,6 +7,7 @@
 - Core: Add `ff7_battle_animation_fps` to hold the original 15 FPS battle poses at 30/60 FPS without extra animation files
 - Core: Add FPS limiter mode `4`, which runs battles at 60 FPS and keeps the original frame rate everywhere else
 - Core: Fix letters overlapping after `M`, `W`, `m` and `w` with the `WINDOW.BIN` of the 2026 rerelease
+- Core: Fix battle animation script waits that were not scaled at 30/60 FPS when set in an earlier frame
 
 # 1.26.2
 

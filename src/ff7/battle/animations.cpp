@@ -142,6 +142,7 @@ void run_animation_script(byte actorID, byte **ptrToScriptTable)
 
     byte script_wait_frames = *ff7_externals.g_script_wait_frames;
     bool hasSetWaitFrames = false;
+    bool hasSetGlobalWaitFrames = false;
 
     if (!*ff7_externals.g_is_battle_paused)
     {
@@ -169,6 +170,7 @@ void run_animation_script(byte actorID, byte **ptrToScriptTable)
                     break;
                 case 0xC6:
                     script_wait_frames = std::min(scriptPtr[ownerModelState.currentScriptPosition++] * battle_frame_multiplier, 255);
+                    hasSetGlobalWaitFrames = true;
                     break;
                 case 0x9E:
                     if (actorID == *ff7_externals.special_actor_id)
@@ -284,6 +286,10 @@ void run_animation_script(byte actorID, byte **ptrToScriptTable)
 
     // execute original run animation script
     ((void (*)(byte, byte **))ff7_externals.run_animation_script)(actorID, ptrToScriptTable);
+
+    // The game stores the value of C6 without scaling it, and a C5 in a later frame would read it back
+    if (hasSetGlobalWaitFrames)
+        *ff7_externals.g_script_wait_frames = script_wait_frames;
 
     if (hasSetWaitFrames)
         getBattleModelState(actorID)->waitFrames = ownerModelState.waitFrames;
