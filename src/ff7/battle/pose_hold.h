@@ -73,6 +73,7 @@ struct PoseHold
             return;
 
         update();
+        // The game clamps the pose at the end instead of wrapping, so this update raises the flag again if the first one did
         ended = endFlag != 0;
         // Without a hold, tick() has already completed the cycle and the flag must stay visible to the script
         if (phase != 0)
