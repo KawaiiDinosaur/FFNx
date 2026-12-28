@@ -719,12 +719,13 @@ uniform_log = false
 # - 1: Default ( an hybrid mode that fixes most of the known game limiter bugs while preserving the original FPS )
 # - 2: 30 FPS ( it will bump Battle mode to 30 FPS, everything else will run in vanilla mode )
 # - 3: 60 FPS ( all the game will run in 60 FPS, use this option at your own risk )
+# - 4: 60 FPS battles ( it will bump Battle mode to 60 FPS, everything else will run in vanilla mode. Set ff7_battle_animation_fps to 15 for the PSX look )
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ff7_fps_limiter = 1
 
 # Battle animation FPS
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Pose rate of the 3D models in battle. Only used when ff7_fps_limiter is set to 2 (30 FPS) or 3 (60 FPS).
+# Pose rate of the 3D models in battle. Only used when ff7_fps_limiter is set to 2 (30 FPS), 3 (60 FPS) or 4 (60 FPS battles).
 # Available choices are:
 # - 0: Default ( one pose per frame, requires interpolated battle animation files )
 # - 15: Original ( holds each pose like on PSX, while menus and camera use the full frame rate )

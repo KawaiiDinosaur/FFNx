@@ -266,7 +266,7 @@ void ff7_field_update_model_animation_frame(short model_id)
     {
         if (movie_fps_ratio == 1 && ff7_fps_limiter == FPS_LIMITER_60FPS)
             model_event_data.animation_speed *= common_frame_multiplier;
-        else if (movie_fps_ratio > 1 && ff7_fps_limiter < FPS_LIMITER_60FPS)
+        else if (movie_fps_ratio > 1 && ff7_fps_limiter != FPS_LIMITER_60FPS)
             model_event_data.animation_speed /= movie_fps_ratio;
         else if (movie_fps_ratio > 2 && ff7_fps_limiter == FPS_LIMITER_60FPS)
             model_event_data.animation_speed /= (movie_fps_ratio / 2);

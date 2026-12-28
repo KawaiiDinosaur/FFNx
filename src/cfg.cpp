@@ -381,8 +381,8 @@ void read_cfg()
 
     if (ff7_fps_limiter < FPS_LIMITER_ORIGINAL)
         ff7_fps_limiter = FPS_LIMITER_ORIGINAL;
-    else if (ff7_fps_limiter > FPS_LIMITER_60FPS)
-        ff7_fps_limiter = FPS_LIMITER_60FPS;
+    else if (ff7_fps_limiter > FPS_LIMITER_60FPS_BATTLE)
+        ff7_fps_limiter = FPS_LIMITER_60FPS_BATTLE;
 
     // Only the original pose rate is supported; anything else keeps the default behavior
     if (ff7_battle_animation_fps != 15)
