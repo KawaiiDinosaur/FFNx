@@ -74,7 +74,9 @@ struct PoseHold
 
         update();
         ended = endFlag != 0;
-        endFlag = 0;
+        // Without a hold, tick() has already completed the cycle and the flag must stay visible to the script
+        if (phase != 0)
+            endFlag = 0;
     }
 };
 } // namespace ff7::battle
