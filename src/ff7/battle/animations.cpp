@@ -55,6 +55,9 @@ bool isAddFunctionDisabled = false;
 
 std::array<PoseHold, 10> pose_holds;
 
+// Script wait frames that do not fit in the byte used by the game once they are scaled
+std::array<int, 10> remaining_wait_frames;
+
 byte getActorIdleAnimScript(byte actorID)
 {
     return ff7_externals.g_actor_idle_scripts[actorID];
@@ -144,6 +147,8 @@ void run_animation_script(byte actorID, byte **ptrToScriptTable)
     bool hasSetWaitFrames = false;
     bool hasSetGlobalWaitFrames = false;
 
+    int &remainingWaitFrames = remaining_wait_frames[actorID];
+
     if (!*ff7_externals.g_is_battle_paused)
     {
         bool isScriptActive = true;
@@ -154,6 +159,14 @@ void run_animation_script(byte actorID, byte **ptrToScriptTable)
             ownerModelState.isScriptExecuting = 1;
             ownerModelState.currentScriptPosition = 0;
             ownerModelState.waitFrames = 0;
+            remainingWaitFrames = 0;
+        }
+        else if (remainingWaitFrames > 0)
+        {
+            const int refill = std::min(remainingWaitFrames, 255 - ownerModelState.waitFrames);
+            ownerModelState.waitFrames += refill;
+            remainingWaitFrames -= refill;
+            getBattleModelState(actorID)->waitFrames = ownerModelState.waitFrames;
         }
         if (ownerModelState.isScriptExecuting)
         {
@@ -166,6 +179,7 @@ void run_animation_script(byte actorID, byte **ptrToScriptTable)
                 {
                 case 0xC5:
                     ownerModelState.waitFrames = script_wait_frames;
+                    remainingWaitFrames = 0;
                     hasSetWaitFrames = true;
                     break;
                 case 0xC6:
@@ -235,10 +249,13 @@ void run_animation_script(byte actorID, byte **ptrToScriptTable)
                         isScriptActive = false;
                     }
                     break;
-                case 0xF4:
-                    ownerModelState.waitFrames = std::min(scriptPtr[ownerModelState.currentScriptPosition++] * battle_frame_multiplier, 255);
+                case 0xF4: {
+                    const int scaledWaitFrames = scriptPtr[ownerModelState.currentScriptPosition++] * battle_frame_multiplier;
+                    ownerModelState.waitFrames = std::min(scaledWaitFrames, 255);
+                    remainingWaitFrames = scaledWaitFrames - ownerModelState.waitFrames;
                     hasSetWaitFrames = true;
                     break;
+                }
                 case 0xFE:
                     if (ownerModelState.waitFrames == 0)
                     {
@@ -260,6 +277,7 @@ void run_animation_script(byte actorID, byte **ptrToScriptTable)
                     ownerModelState.currentScriptPosition = 0;
                     ownerModelState.isScriptExecuting = 0;
                     ownerModelState.waitFrames = 0;
+                    remainingWaitFrames = 0;
                     ownerModelState.animScriptIndex = getActorIdleAnimScript(actorID);
                     scriptPtr = ptrToScriptTable[ownerModelState.animScriptIndex];
                     break;
