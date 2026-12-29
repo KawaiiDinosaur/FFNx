@@ -1,3 +1,46 @@
+# FFNx: PS1 Style
+
+An unofficial, modified version of [FFNx](https://github.com/julianxhokaxhiu/FFNx) that brings the PC version of **Final Fantasy VII** closer to the original PlayStation game. Battle menus and camera run at 60 FPS, while character and enemy poses keep their original 15 FPS pace.
+
+This is a personal project. It is not made or supported by the FFNx team, so please report problems with it [here](https://github.com/KawaiiDinosaur/FFNx) and not to them. FFNx itself does almost all of the work: credit goes to its authors, listed in the original README below.
+
+> [!NOTE]
+> Only Final Fantasy VII is tested, using the 2026 Steam edition on Linux (Proton). The Final Fantasy VIII code is the same as in FFNx, but it is never tested here.
+
+## What is different
+
+- **60 FPS battles with the original poses**, without extra animation files
+- **60 FPS in battles only**, with fields and the world map at their original frame rate
+- **No more overlapping letters** after `M`, `W`, `m` and `w` in the 2026 edition
+- **Battle animation waits keep their full length** at 30 and 60 FPS
+- **Field NPCs no longer wink** with the eyes of Cloud, and Vincent blinks with both eyes (only while `ff7_advanced_blinking` is `false`)
+
+See the [changelog](Changelog.md) for details.
+
+## How to use it
+
+1. Install it like FFNx: see [How to Install](docs/how_to_install.md), but use the files built from this repository.
+2. Set these options in `FFNx.toml`:
+
+   ```toml
+   ff7_fps_limiter = 4
+   ff7_battle_animation_fps = 15
+   ```
+
+3. Keep the **original battle animation files**. Do not combine this with 30/60 FPS or 15 FPS battle animation mods, because they change the same animations.
+
+The letter, wait and NPC fixes do not need any option.
+
+## Good to know
+
+- No game files are included. You need your own copy of the game.
+- The changes were written with the help of an AI assistant (Claude) and tested in the game by the owner of this repository.
+- Like FFNx, this version is released under the [GPLv3](COPYING.TXT).
+
+---
+
+*The original FFNx README follows. Its badges, download links and support channels belong to the official project.*
+
 ![License](https://img.shields.io/github/license/julianxhokaxhiu/FFNx) ![Overall Downloads](https://img.shields.io/github/downloads/julianxhokaxhiu/FFNx/total?label=Overall%20Downloads) ![Latest Stable Downloads](https://img.shields.io/github/downloads/julianxhokaxhiu/FFNx/latest/total?label=Latest%20Stable%20Downloads&sort=semver) ![Latest Canary Downloads](https://img.shields.io/github/downloads/julianxhokaxhiu/FFNx/canary/total?label=Latest%20Canary%20Downloads) ![GitHub Actions Workflow Status](https://github.com/julianxhokaxhiu/FFNx/actions/workflows/main-1.26.2.yml/badge.svg?branch=master)
 
 <div align="center">
