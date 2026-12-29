@@ -9,7 +9,7 @@
 - Core: Fix letters overlapping after `M`, `W`, `m` and `w` with the `WINDOW.BIN` of the 2026 rerelease
 - Core: Fix battle animation script waits longer than 4 seconds being cut short at 60 FPS
 - Core: Fix battle animation script waits that were not scaled at 30/60 FPS when set in an earlier frame
-- Core: Fix field NPCs winking with the eyes of Cloud, and Vincent blinking with only one eye
+- Core: Fix field NPCs winking with the eyes of Cloud, and Vincent blinking with only one eye (only when `ff7_advanced_blinking` is disabled)
 
 # 1.26.2
 
