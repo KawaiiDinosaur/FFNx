@@ -27,6 +27,7 @@
 #include "../../gl.h"
 #include "../defs.h"
 
+#include "eye_groups.h"
 #include "kawai_eyetx.h"
 #include "kawai.h"
 
@@ -100,6 +101,7 @@ struct facial_texture_cache
     p_hundred *native_right_eye = nullptr;
     const polygon_data *facial_polygon = nullptr;
     std::array<const indexed_primitive *, 3> facial_primitives{};
+    std::array<const indexed_primitive *, 2> hidden_primitives{};
     ff7_polygon_set *facial_set = nullptr;
     field_animation_data *facial_animation = nullptr;
     uint32_t facial_bone = 0;
@@ -392,7 +394,10 @@ void ff7_field_reset_blink_frames()
 {
     blink_frames.fill(BLINKING_FRAMES);
     for (auto &cache : facial_textures)
+    {
         cache.lighting = {};
+        cache.hidden_primitives = {};
+    }
 }
 
 void ff7_handle_KAWAI_reset()
@@ -426,6 +431,8 @@ bool draw_field_facial_primitive(polygon_data *polygon, indexed_primitive *primi
     for (size_t model_id = 0; model_id < facial_textures.size(); ++model_id)
     {
         auto &cache = facial_textures[model_id];
+        if (cache.facial_polygon == polygon && std::find(cache.hidden_primitives.begin(), cache.hidden_primitives.end(), primitive) != cache.hidden_primitives.end())
+            return true;
         if (cache.facial_polygon == polygon)
             for (size_t slot = 0; slot < cache.facial_primitives.size(); ++slot)
             {
@@ -471,6 +478,7 @@ int ff7_internal_blink_eye(field_animation_data *field_anim_data, field_model_bl
     auto &cache = facial_textures[blink_data->model_id];
     cache.facial_polygon = nullptr;
     cache.facial_primitives = {};
+    cache.hidden_primitives = {};
 
     if (field_anim_data->anim_frame_object)
     {
@@ -519,6 +527,26 @@ int ff7_internal_blink_eye(field_animation_data *field_anim_data, field_model_bl
                 if (polygon_set->numgroups > 3 && (polygon_set->hundred_data[3].texture_set || (ff7_advanced_blinking && ff7_model_data[blink_data->model_id].mouth_tex)))
                     cache.facial_primitives[2] = polygon_set->indexed_primitives[3];
             }
+            int right_eye_group = i + 1;
+            // Advanced blinking mods rely on the original group order
+            if (!ff7_advanced_blinking && polygon_set->indexed_primitives)
+            {
+                const auto eyes = find_eye_groups(polygon_set->numgroups, [&](int group) { return polygon_set->hundred_data[group].texture_set ? polygon_set->indexed_primitives[group] : nullptr; });
+                if (field_anim_data->eye_texture_idx == 9)
+                {
+                    // NPCs have no closed eyes. The game uses the ones from Cloud, while the PSX version shows no eyes at all.
+                    if (blink_left_eye_mode == 2 && eyes.left >= 0)
+                        cache.hidden_primitives[0] = polygon_set->indexed_primitives[eyes.left];
+                    if (blink_data->blink_right_eye_mode == 2 && eyes.right >= 0)
+                        cache.hidden_primitives[1] = polygon_set->indexed_primitives[eyes.right];
+                    return 1;
+                }
+                if (eyes.right >= 0)
+                {
+                    i = eyes.left;
+                    right_eye_group = eyes.right;
+                }
+            }
             if (blink_left_eye_mode == 1)
             {
                 if (ff7_advanced_blinking && polygon_set->numgroups > 1 && ff7_model_data[blink_data->model_id].left_eye_tex)
@@ -539,7 +567,8 @@ int ff7_internal_blink_eye(field_animation_data *field_anim_data, field_model_bl
                 ff7_externals.field_sub_6A2782(i, left_eye, polygon_set);
             }
             blink_right_eye_mode = blink_data->blink_right_eye_mode;
-            if (++i == polygon_set->numgroups)
+            i = right_eye_group;
+            if (i == polygon_set->numgroups)
                 return 0;
             if (blink_right_eye_mode == 1)
             {
@@ -735,6 +764,8 @@ int ff7_field_models_eye_to_model(char *model_name)
 
     // Cait Sith
     if (!_strcmpi(model_name, "AEBC"))
+        return 8;
+    if (!_strcmpi(model_name, "FBGE"))
         return 8;
 
     return 9; // Defaults to Cloud eye
