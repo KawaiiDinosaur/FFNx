@@ -129,6 +129,7 @@ enum RendererUniform
     FS_MORE_MOVIE_FLAGS,
     WM_FLAGS,
     PSX_WORLD_DITHER,
+    PSX_WOBBLE,
     TIME_COLOR,
     TIME_DATA,
     D3D_VIEWPORT,
@@ -353,6 +354,7 @@ class Renderer
         std::vector<float> FSTexFlags;
         std::vector<float> WMFlags;
         std::array<float, 4> PSXWorldDither;
+        std::array<float, 4> PSXWobble;
         std::vector<float> FSMovieFlags;
         std::vector<float> FSMoreMovieFlags;
 

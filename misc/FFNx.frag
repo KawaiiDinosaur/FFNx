@@ -23,7 +23,7 @@
 // This shader is always used for 2D elements.
 // This shader is used for 3D elements when advanced lighting is disabled.
 
-$input v_color0, v_texcoord0, v_position0, v_normal0, v_normal1, v_gameLight0
+$input v_color0, v_texcoord0, v_affineWeight0, v_position0, v_normal0, v_normal1, v_gameLight0
 
 #include <bgfx/bgfx_shader.sh>
 #include "FFNx.common.sh"
@@ -41,6 +41,7 @@ uniform vec4 FSHDRFlags;
 uniform vec4 FSTexFlags;
 uniform vec4 WMFlags;
 uniform vec4 PSXWorldDither;
+uniform vec4 PSXWobble;
 uniform vec4 TimeColor;
 uniform vec4 TimeData;
 uniform vec4 gameLightingFlags;
@@ -120,6 +121,8 @@ vec4 FilterPSXWorldMeteorEdge(vec4 originalColor, vec2 coordinates)
 
 void main()
 {
+    vec2 texcoord0 = PSXWobble.z > 0.0 ? v_texcoord0 / v_affineWeight0.x : v_texcoord0;
+
     // v_color0 is used for solid 2D colors (e.g., textbox backgrounds), solid-color polygon faces (e.g., all original FF7 models), and colorizing textures
     vec4 color = v_color0;
     if (!(isTLVertex) && useGameLighting && gameLightingMode == GAME_LIGHTING_PER_PIXEL)
@@ -151,8 +154,8 @@ void main()
         // Handling for YUV movies was moved to separate shaders
 
         // This stanza pertains to 2D textures (aside from YUV movies) and textures on 3D objects if advanced lighting is disabled
-        vec4 texture_color = texture2D(tex_0, v_texcoord0.xy);
-        if (isPSXWorldMeteor) texture_color = FilterPSXWorldMeteorEdge(texture_color, v_texcoord0.xy);
+        vec4 texture_color = texture2D(tex_0, texcoord0);
+        if (isPSXWorldMeteor) texture_color = FilterPSXWorldMeteorEdge(texture_color, texcoord0);
 
         // Captured RGB surfaces have no alpha, regardless of render-target alpha.
         if (isFBTexture) texture_color.a = 1.0;

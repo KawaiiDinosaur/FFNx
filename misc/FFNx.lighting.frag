@@ -16,7 +16,7 @@
 // This shader is never used for 2D elements.
 // This shader is used for 3D elements when advanced lighting is enabled.
 
-$input v_color0, v_texcoord0, v_position0, v_shadow0, v_normal0, v_gameLight0
+$input v_color0, v_texcoord0, v_affineWeight0, v_position0, v_shadow0, v_normal0, v_gameLight0
 
 #include <bgfx/bgfx_shader.sh>
 #include "FFNx.lighting.sh"
@@ -37,6 +37,7 @@ uniform vec4 FSHDRFlags;
 uniform vec4 FSTexFlags;
 uniform vec4 WMFlags;
 uniform vec4 PSXWorldDither;
+uniform vec4 PSXWobble;
 
 uniform vec4 lightingSettings;
 uniform vec4 lightingDebugData;
@@ -112,6 +113,8 @@ uniform vec4 kawaiColorOffset;
 
 void main()
 {
+    vec2 texcoord0 = PSXWobble.z > 0.0 ? v_texcoord0 / v_affineWeight0.x : v_texcoord0;
+
     // v_color0 is used for solid-color polygon faces (e.g., all original FF7 models) and colorizing textures
     // (Not used for solid-color 2D elements b/c this shader isn't used for 2D elements.)
     vec4 color = v_color0; //previously linearized in vertex shader
@@ -145,12 +148,12 @@ void main()
         // if (isYUV) stanza removed because unreachable
 
         // This stanza pertains to textures on 3D objects if advanced lighting is enabled
-        vec4 texture_color = texture2D(tex_0, v_texcoord0.xy);
+        vec4 texture_color = texture2D(tex_0, texcoord0);
 
         if (isFBTexture) texture_color.a = 1.0;
 
-        if (isNmlTextureLoaded) color_nml = texture2D(tex_5, v_texcoord0.xy);
-        if (isPbrTextureLoaded) color_pbr = texture2D(tex_6, v_texcoord0.xy);
+        if (isNmlTextureLoaded) color_nml = texture2D(tex_5, texcoord0);
+        if (isPbrTextureLoaded) color_pbr = texture2D(tex_6, texcoord0);
 
         if (doAlphaTest)
         {
@@ -232,7 +235,7 @@ void main()
 
         // Normal
         normal = normalize(v_normal0);
-        if(isNmlTextureLoaded && isPbrTextureEnabled) normal = perturb_normal(normal, v_position0.xyz, color_nml.rgb, v_texcoord0.xy );
+        if(isNmlTextureLoaded && isPbrTextureEnabled) normal = perturb_normal(normal, v_position0.xyz, color_nml.rgb, texcoord0 );
 
         // Roughness
         float perceptualRoughness = materialData.x;

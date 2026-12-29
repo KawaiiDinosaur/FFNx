@@ -142,6 +142,11 @@ void Renderer::setCommonUniforms()
     const float psxPixelScale = (ff7_psx_mode ? 1.0f : 2.0f) * scalingFactor;
     internalState.PSXWorldDither = {psxPixelScale, psxPixelScale, getCaps()->originBottomLeft ? static_cast<float>(framebufferHeight) : 0.0f, static_cast<float>(!ff8 && !enable_worldmap_external_mesh ? current_state.psx_world_dither : PSXWorldDitherMode::Off)};
 
+    // Size of the viewport in pixels of the original 320x240 resolution
+    internalState.PSXWobble = {getFramebufferDrawWidth() / psxPixelScale, framebufferHeight / psxPixelScale, ff7_psx_wobble ? 1.0f : 0.0f, 0.0f};
+    if (uniform_log)
+        ffnx_trace("%s: PSXWobble XYZW(width %f, height %f, enabled %f, NULL)\n", __func__, internalState.PSXWobble[0], internalState.PSXWobble[1], internalState.PSXWobble[2]);
+
     internalState.FSMovieFlags = {(float)internalState.bIsMovieColorMatrix, (float)internalState.bIsMovieColorGamut, (float)internalState.bIsMovieGammaType, (float)internalState.bIsMovieFullRange};
     if (uniform_log)
         ffnx_trace("%s: FSMovieFlags XYZW(color matrix %f, color gamut %f, gamma type %f, is full range %f)\n", __func__, internalState.FSMovieFlags[0], internalState.FSMovieFlags[1], internalState.FSMovieFlags[2], internalState.FSMovieFlags[3]);
@@ -163,6 +168,7 @@ void Renderer::setCommonUniforms()
     setUniform(RendererUniform::FS_MORE_MOVIE_FLAGS, internalState.FSMoreMovieFlags.data());
     setUniform(RendererUniform::WM_FLAGS, internalState.WMFlags.data());
     setUniform(RendererUniform::PSX_WORLD_DITHER, internalState.PSXWorldDither.data());
+    setUniform(RendererUniform::PSX_WOBBLE, internalState.PSXWobble.data());
     setUniform(RendererUniform::TIME_COLOR, internalState.TimeColor.data());
     setUniform(RendererUniform::TIME_DATA, internalState.TimeData.data());
 
@@ -1150,6 +1156,7 @@ void Renderer::init()
     bgfxUniformHandles[RendererUniform::FS_MORE_MOVIE_FLAGS] = createUniform("FSMoreMovieFlags", bgfx::UniformType::Vec4);
     bgfxUniformHandles[RendererUniform::WM_FLAGS] = createUniform("WMFlags", bgfx::UniformType::Vec4);
     bgfxUniformHandles[RendererUniform::PSX_WORLD_DITHER] = createUniform("PSXWorldDither", bgfx::UniformType::Vec4);
+    bgfxUniformHandles[RendererUniform::PSX_WOBBLE] = createUniform("PSXWobble", bgfx::UniformType::Vec4);
     bgfxUniformHandles[RendererUniform::TIME_COLOR] = createUniform("TimeColor", bgfx::UniformType::Vec4);
     bgfxUniformHandles[RendererUniform::TIME_DATA] = createUniform("TimeData", bgfx::UniformType::Vec4);
 

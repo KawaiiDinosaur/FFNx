@@ -215,3 +215,21 @@ vec3 ApplySphericalWorld(vec3 viewPosition, float radiusScale)
 // bgfx stores a uniform array's element count in 8 bits, so 255 matrices is the largest array it supports.
 // Keep in sync with src/renderer.h
 #define MAX_BONE_MATRICES 255
+
+// PSX wobble: the GTE outputs whole pixels. size is the viewport size in pixels of the original resolution.
+vec4 SnapToPSXPixel(vec4 position, vec2 size)
+{
+    if (position.w <= 0.0) return position;
+    vec2 halfSize = size * 0.5;
+    position.xy = floor(position.xy / position.w * halfSize + vec2_splat(0.5)) / halfSize * position.w;
+    return position;
+}
+
+// PSX warp: the GPU maps textures linearly in screen space. The hardware interpolates (coordinates * w) and w with
+// perspective correction, so their ratio is linear in screen space again on every rendering backend.
+// The GTE also saturates its division when a vertex is closer than half of the projection distance. The same limit keeps
+// the weight positive for vertices behind the camera, so the coordinates never leave the ones of the triangle.
+float GetPSXAffineWeight(float w, float projectionScale, float width)
+{
+    return max(w, abs(projectionScale) * width * 0.25);
+}

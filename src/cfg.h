@@ -152,6 +152,7 @@ extern long ff7_fps_limiter;
 extern long ff7_battle_animation_fps;
 extern bool ff7_psx_mode;
 extern bool ff7_psx_crop_overscan;
+extern bool ff7_psx_wobble;
 extern bool ff7_footsteps;
 extern bool ff7_always_capture_input;
 extern bool ff7_field_center;

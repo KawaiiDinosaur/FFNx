@@ -814,6 +814,15 @@ ff7_psx_mode = false
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ff7_psx_crop_overscan = true
 
+# FF7 PSX wobble
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Reproduce two traits of the PSX hardware on 3D graphics:
+# - Wobble: vertices snap to whole pixels of the original resolution, so models and scenery shake slightly when they move
+# - Warp: textures are mapped without perspective correction, so they bend on surfaces seen at an angle
+# Works with or without ff7_psx_mode. Texts, menus, movies and field backgrounds are not affected.
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ff7_psx_wobble = false
+
 ###############################################################################
 # OPTIONS ONLY FOR FF8
 ###############################################################################

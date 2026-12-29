@@ -23,7 +23,7 @@
 // This shader is used for 3D elements when advanced lighting is disabled.
 
 $input a_position, a_color0, a_texcoord0, a_normal, a_indices, a_weight
-$output v_color0, v_texcoord0, v_position0, v_normal0, v_normal1, v_gameLight0
+$output v_color0, v_texcoord0, v_affineWeight0, v_position0, v_normal0, v_normal1, v_gameLight0
 
 #include <bgfx/bgfx_shader.sh>
 #include "FFNx.common.sh"
@@ -51,10 +51,13 @@ uniform mat4 boneMatrices[MAX_BONE_MATRICES];
 
 uniform vec4 VSFlags;
 uniform vec4 WMFlags;
+uniform vec4 PSXWobble;
 
 #define isTLVertex VSFlags.x > 0.0
 #define blendMode VSFlags.y
 #define isFBTexture VSFlags.z > 0.0
+
+#define isPSXWobble PSXWobble.z > 0.0
 
 #define isApplySphericalWorld WMFlags.x > 0.0
 #define sphericaWorldRadiusScale  WMFlags.x
@@ -136,5 +139,19 @@ void main()
     gl_Position = pos;
     v_color0 = color;
     v_texcoord0 = coords;
+    v_affineWeight0 = vec2(1.0, 0.0);
+
+    if (isPSXWobble)
+    {
+        float weight = pos.w;
+        if (!(isTLVertex))
+        {
+            vec4 axis = mul(mul(d3dViewport, d3dProjection), vec4(1.0, 0.0, 0.0, 0.0));
+            weight = GetPSXAffineWeight(pos.w, axis.x, PSXWobble.x);
+            gl_Position = SnapToPSXPixel(pos, PSXWobble.xy);
+        }
+        v_texcoord0 = coords * weight;
+        v_affineWeight0.x = weight;
+    }
 }
 
