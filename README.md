@@ -1,4 +1,4 @@
-# ffnx-kd
+# FFNx-kd
 
 **KawaiiDinosaur's** unofficial, modified version of [FFNx](https://github.com/julianxhokaxhiu/FFNx) that brings the PC version of **Final Fantasy VII** closer to the original PlayStation game. Battle menus and camera run at 60 FPS, while character and enemy poses keep their original 15 FPS pace.
 
