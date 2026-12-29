@@ -1,6 +1,6 @@
-# FFNx: PS1 Style
+# ffnx-kd
 
-An unofficial, modified version of [FFNx](https://github.com/julianxhokaxhiu/FFNx) that brings the PC version of **Final Fantasy VII** closer to the original PlayStation game. Battle menus and camera run at 60 FPS, while character and enemy poses keep their original 15 FPS pace.
+**KawaiiDinosaur's** unofficial, modified version of [FFNx](https://github.com/julianxhokaxhiu/FFNx) that brings the PC version of **Final Fantasy VII** closer to the original PlayStation game. Battle menus and camera run at 60 FPS, while character and enemy poses keep their original 15 FPS pace.
 
 This is a personal project. It is not made or supported by the FFNx team, so please do not report problems with this version to them. FFNx itself does almost all of the work: credit goes to its authors, listed in the original README below.
 
