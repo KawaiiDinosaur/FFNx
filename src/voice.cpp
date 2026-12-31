@@ -556,7 +556,7 @@ int opcode_voice_message()
 
         auto *field = *ff7_externals.field_global_object_ptr;
         const bool held = field->special_current_key_input_status & ok_button;
-        if (dialog_holds[window_id].update(message_current_opcode, held, delay * get_frame_multiplier()))
+        if (dialog_holds[window_id].update(message_current_opcode, held, delay * ff7::field::get_frame_multiplier()))
         {
             // Only this window sees the new press
             const uint32_t pressed = field->field_80;
