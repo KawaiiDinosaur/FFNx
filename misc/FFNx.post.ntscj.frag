@@ -37,7 +37,7 @@ uniform vec4 CRTPicture;
 #define monitorNits FSHDRFlags.y
 
 // CRTSource: left, top, width and height of the picture in the texture
-// CRTPicture: pixels per line, lines, height on the screen in output pixels, enabled
+// CRTPicture: pixels per line, lines, height on the screen in output pixels, brightest color (white is 1, 0 if disabled)
 #define isCRT CRTPicture.w > 0.0
 
 vec3 SampleCRTPicture(vec2 uv)
@@ -58,9 +58,11 @@ void main()
 		coordinates = gl_FragCoord.xy * postprocessingUV.xy + postprocessingUV.zw;
 	vec4 color = texture2D(tex_0, coordinates);
 	if (isCRT)
-		color.rgb = CRTEffect((coordinates - CRTSource.xy) / CRTSource.zw, gl_FragCoord.x, CRTPicture.z, CRTPicture.xy);
+		color.rgb = CRTEffect((coordinates - CRTSource.xy) / CRTSource.zw, gl_FragCoord.x, CRTPicture.z, CRTPicture.xy, CRTPicture.w);
 
 	if (isHDR) {
+		// The CRT shader can be brighter than white. Work relative to its brightest color, because the gamut conversion clamps.
+		float maxLight = max(CRTPicture.w, 1.0);
 		// Dither because we will increase effective bit depth.
 		// 256 is correct step size for everything except movies, which already have higher precision.
 		// But unfortunately there's no way at this point to segregate movies, from other stuff, from other stuff drawn on top of movies.
@@ -71,9 +73,9 @@ void main()
 		ivec2 dimensions = textureSize(tex_0, 0);
 		color.rgb = QuasirandomDither(color.rgb, coordinates, dimensions, dimensions, dimensions, vec3_splat(256.0), 2160.0);
 		// simulate CRT color correction and gamma
-		color.rgb = CRTSimulation(color.rgb); // CRT gamma-space in, linear out
+		color.rgb = CRTSimulation(color.rgb) / maxLight; // CRT gamma-space in, linear out
 		color.rgb = convertGamut_NTSCJtoREC2020(color.rgb);
-		color.rgb = ApplyREC2084Curve(color.rgb, monitorNits);
+		color.rgb = ApplyREC2084Curve(color.rgb, monitorNits * maxLight);
 	}
 	else {
 		color.rgb = GamutLUT(color.rgb); // AssignGamutLUT() in renderer.cpp should have bound the correct LUT

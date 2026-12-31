@@ -846,6 +846,16 @@ ff7_crt_shader = false
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ff7_crt_menus = true
 
+# FF7 CRT shader peak brightness in HDR
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# In HDR, let the color stripes of the CRT shader be brighter than white, so they stay visible on bright colors.
+# The average brightness of the picture does not change. It has no effect in SDR.
+# Set the brightness in nits that your monitor can reach on small bright areas. It must be higher than the brightness of
+# white, see hdr_max_nits. For example, 450 when white is 200.
+# 0: Never go over the brightness of white
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ff7_crt_hdr_peak_nits = 0
+
 ###############################################################################
 # OPTIONS ONLY FOR FF8
 ###############################################################################

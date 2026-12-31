@@ -592,8 +592,10 @@ void Renderer::renderFrame()
         const bool isMenu = mode == MODE_MENU || mode == MODE_MAIN_MENU;
         const float pictureHeight = window_size_y * (y1 - y0) / (widescreen_enabled ? wide_game_height : game_height);
         const bool isCRTEnabled = ff7_crt_shader && (ff7_crt_menus || !isMenu) && pictureHeight >= 720.0f * framebufferPresentation.sourceHeight;
+        // Brightest color of the CRT shader, where white is 1
+        const float crtMaxLight = isHDR() && ff7_crt_hdr_peak_nits > hdr_max_nits ? static_cast<float>(ff7_crt_hdr_peak_nits / hdr_max_nits) : 1.0f;
         const float crtSource[4] = {0.0f, topV, rightU, bottomV - topV};
-        const float crtPicture[4] = {displayWidth / ((ff7_psx_mode ? 1.0f : 2.0f) * scalingFactor), 240.0f * framebufferPresentation.sourceHeight, pictureHeight, isCRTEnabled ? 1.0f : 0.0f};
+        const float crtPicture[4] = {displayWidth / ((ff7_psx_mode ? 1.0f : 2.0f) * scalingFactor), 240.0f * framebufferPresentation.sourceHeight, pictureHeight, isCRTEnabled ? crtMaxLight : 0.0f};
         setUniform(RendererUniform::CRT_SOURCE, crtSource);
         setUniform(RendererUniform::CRT_PICTURE, crtPicture);
 

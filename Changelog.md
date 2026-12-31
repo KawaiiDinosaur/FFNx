@@ -7,7 +7,7 @@
 - Core: Add `ff7_battle_animation_fps` to hold the original 15 FPS battle poses at 30/60 FPS without extra animation files
 - Core: Add FPS limiter mode `4`, which runs battles at 60 FPS and keeps the original frame rate everywhere else
 - Core: Add `ff7_field_hold_ok_to_advance` to go through field dialogues while the OK button is held
-- Renderer: Add `ff7_crt_shader` to simulate a TV with an aperture grille, and `ff7_crt_menus` to choose if menus use it
+- Renderer: Add `ff7_crt_shader` to simulate a TV with an aperture grille, `ff7_crt_menus` to choose if menus use it, and `ff7_crt_hdr_peak_nits` to use the extra brightness of HDR monitors
 - Renderer: Add `ff7_psx_wobble` to reproduce the vertex snapping and affine texture mapping of the PSX
 - Core: Fix letters overlapping after `M`, `W`, `m` and `w` with the `WINDOW.BIN` of the 2026 rerelease
 - Core: Fix battle animation script waits longer than 4 seconds being cut short at 60 FPS

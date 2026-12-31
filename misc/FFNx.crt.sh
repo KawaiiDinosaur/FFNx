@@ -45,9 +45,9 @@ vec3 CRTToLight(vec3 color)
     return pow(clamp(color, 0.0, 1.0), CRTVec3(2.4));
 }
 
-vec3 CRTToSignal(vec3 light)
+vec3 CRTToSignal(vec3 light, float maxLight)
 {
-    return pow(clamp(light, 0.0, 1.0), CRTVec3(1.0 / 2.4));
+    return pow(clamp(light, 0.0, maxLight), CRTVec3(1.0 / 2.4));
 }
 
 // Light sent by one scanline at a horizontal position. Pictures of higher resolution are averaged over the line.
@@ -93,7 +93,9 @@ vec3 CRTGrille(float x, float pitch)
 // outputX: horizontal position on the screen, in output pixels
 // outputHeight: height of the picture on the screen, in output pixels
 // resolution: pixels per line and number of lines of the original picture
-vec3 CRTEffect(vec2 uv, float outputX, float outputHeight, vec2 resolution)
+// maxLight: light of the brightest color the screen can show, where white is 1. Use 1 for SDR. In HDR, a higher value
+//           keeps the stripes and the scanlines visible on bright colors, and the result can be greater than 1.
+vec3 CRTEffect(vec2 uv, float outputX, float outputHeight, vec2 resolution, float maxLight)
 {
     vec2 position = uv * resolution;
     float scanline = floor(position.y);
@@ -116,8 +118,8 @@ vec3 CRTEffect(vec2 uv, float outputX, float outputHeight, vec2 resolution)
     // strength, or the weakest one would draw visible lines over the others.
     float peak = CRTGrille(pitch / 6.0, pitch).r;
     float brightest = max(max(light.r, light.g), max(light.b, 0.001));
-    float room = max(1.0 / brightest - 1.0, 0.0) / (peak - 1.0);
+    float room = max(maxLight / brightest - 1.0, 0.0) / (peak - 1.0);
     float strength = CRT_GRILLE * room / pow(pow(CRT_GRILLE, 3.0) + pow(room, 3.0), 1.0 / 3.0);
 
-    return CRTToSignal(light * mix(CRTVec3(1.0), grille, strength));
+    return CRTToSignal(light * mix(CRTVec3(1.0), grille, strength), maxLight);
 }

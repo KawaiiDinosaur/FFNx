@@ -137,6 +137,7 @@ bool ff7_psx_crop_overscan;
 bool ff7_psx_wobble;
 bool ff7_crt_shader;
 bool ff7_crt_menus;
+double ff7_crt_hdr_peak_nits;
 bool ff7_footsteps;
 bool ff7_always_capture_input;
 bool ff7_field_center;
@@ -330,6 +331,7 @@ void read_cfg()
     ff7_psx_wobble = !ff8 && config["ff7_psx_wobble"].value_or(false);
     ff7_crt_shader = !ff8 && config["ff7_crt_shader"].value_or(false);
     ff7_crt_menus = config["ff7_crt_menus"].value_or(true);
+    ff7_crt_hdr_peak_nits = std::min(config["ff7_crt_hdr_peak_nits"].value_or(0.0), 10000.0);
     ff7_footsteps = config["ff7_footsteps"].value_or(false);
     ff7_always_capture_input = config["ff7_always_capture_input"].value_or(false);
     ff7_field_center = config["ff7_field_center"].value_or(true);

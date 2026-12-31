@@ -30,6 +30,16 @@ vec3 toLinear(vec3 _rgb)
 	return saturate(mix(higher, lower, cutoff));
 }
 
+// Same as above for HDR, without the upper limit
+vec3 toLinearUnclamped(vec3 _rgb)
+{
+	bvec3 cutoff = lessThan(_rgb.rgb, vec3_splat(0.04045));
+	vec3 higher = pow((max(_rgb.rgb, vec3_splat(0.0)) + vec3_splat(0.055)) / vec3_splat(1.055), vec3_splat(2.4));
+	vec3 lower = _rgb.rgb / vec3_splat(12.92);
+
+	return max(mix(higher, lower, cutoff), vec3_splat(0.0));
+}
+
 // linear --> gamma encoded:
 
 // sRGB

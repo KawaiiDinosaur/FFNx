@@ -155,6 +155,7 @@ extern bool ff7_psx_crop_overscan;
 extern bool ff7_psx_wobble;
 extern bool ff7_crt_shader;
 extern bool ff7_crt_menus;
+extern double ff7_crt_hdr_peak_nits;
 extern bool ff7_footsteps;
 extern bool ff7_always_capture_input;
 extern bool ff7_field_center;
