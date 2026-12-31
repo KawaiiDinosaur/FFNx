@@ -35,11 +35,6 @@
 #define CRT_SOFTNESS 0.32
 #endif
 
-// Amount of light scattered by the glass, from 0 to 1
-#ifndef CRT_HALATION
-#define CRT_HALATION 0.04
-#endif
-
 vec3 CRTVec3(float value)
 {
     return vec3(value, value, value);
@@ -112,15 +107,6 @@ vec3 CRTEffect(vec2 uv, float outputX, float outputHeight, vec2 resolution)
         smoothed += scanlineLight * max(0.0, 1.0 - abs(offset));
     }
     vec3 light = mix(smoothed, beams, CRT_SCANLINES);
-
-    vec3 glow = CRTVec3(0.0);
-    for (int k = 0; k < 8; k++)
-    {
-        float angle = float(k) * 2.39996;
-        float radius = sqrt((float(k) + 0.5) / 8.0) * 7.0;
-        glow += CRTToLight(CRT_SAMPLE(uv + vec2(cos(angle), sin(angle)) * radius / resolution));
-    }
-    light = mix(light, glow / 8.0, CRT_HALATION);
 
     // About 480 groups of stripes fit in a 4:3 screen. A group always takes whole pixels, to keep the pattern even.
     float pitch = max(3.0, floor(outputHeight / 360.0 + 0.5));
