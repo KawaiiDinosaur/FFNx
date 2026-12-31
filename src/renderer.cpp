@@ -587,6 +587,16 @@ void Renderer::renderFrame()
         }
         setUniform(RendererUniform::POSTPROCESSING_UV, postprocessingUV);
 
+        // The scanlines need at least three output pixels each
+        const uint32_t mode = getmode_cached()->driver_mode;
+        const bool isMenu = mode == MODE_MENU || mode == MODE_MAIN_MENU;
+        const float pictureHeight = window_size_y * (y1 - y0) / (widescreen_enabled ? wide_game_height : game_height);
+        const bool isCRTEnabled = ff7_crt_shader && (ff7_crt_menus || !isMenu) && pictureHeight >= 720.0f * framebufferPresentation.sourceHeight;
+        const float crtSource[4] = {0.0f, topV, rightU, bottomV - topV};
+        const float crtPicture[4] = {displayWidth / ((ff7_psx_mode ? 1.0f : 2.0f) * scalingFactor), 240.0f * framebufferPresentation.sourceHeight, pictureHeight, isCRTEnabled ? 1.0f : 0.0f};
+        setUniform(RendererUniform::CRT_SOURCE, crtSource);
+        setUniform(RendererUniform::CRT_PICTURE, crtPicture);
+
         draw();
 
         setBlendMode();
@@ -1151,6 +1161,8 @@ void Renderer::init()
     bgfxUniformHandles[RendererUniform::FS_MISC_FLAGS] = createUniform("FSMiscFlags", bgfx::UniformType::Vec4);
     bgfxUniformHandles[RendererUniform::FS_HDR_FLAGS] = createUniform("FSHDRFlags", bgfx::UniformType::Vec4);
     bgfxUniformHandles[RendererUniform::POSTPROCESSING_UV] = createUniform("postprocessingUV", bgfx::UniformType::Vec4);
+    bgfxUniformHandles[RendererUniform::CRT_SOURCE] = createUniform("CRTSource", bgfx::UniformType::Vec4);
+    bgfxUniformHandles[RendererUniform::CRT_PICTURE] = createUniform("CRTPicture", bgfx::UniformType::Vec4);
     bgfxUniformHandles[RendererUniform::FS_TEX_FLAGS] = createUniform("FSTexFlags", bgfx::UniformType::Vec4);
     bgfxUniformHandles[RendererUniform::FS_MOVIE_FLAGS] = createUniform("FSMovieFlags", bgfx::UniformType::Vec4);
     bgfxUniformHandles[RendererUniform::FS_MORE_MOVIE_FLAGS] = createUniform("FSMoreMovieFlags", bgfx::UniformType::Vec4);

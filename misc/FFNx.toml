@@ -823,6 +823,21 @@ ff7_psx_crop_overscan = true
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ff7_psx_wobble = false
 
+# FF7 CRT shader
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Simulate a TV with an aperture grille: vertical color stripes, and scanlines that get thinner in dark areas.
+# Works with or without ff7_psx_mode. The picture is always reduced to the 240 lines of the original game.
+# Looks best on 1440p and 4K screens. It has no effect when the picture is less than 720 pixels high.
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ff7_crt_shader = false
+
+# FF7 CRT shader in menus
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Also use the CRT shader in the main menu, shops, saves and other full screen menus.
+# Set false for clean menus. With ff7_psx_mode they are still drawn at the original resolution.
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ff7_crt_menus = true
+
 ###############################################################################
 # OPTIONS ONLY FOR FF8
 ###############################################################################

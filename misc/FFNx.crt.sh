@@ -1,0 +1,137 @@
+// Aperture grille CRT effect
+//
+// SPDX-License-Identifier: MIT
+//
+// Copyright (c) 2026 KawaiiDinosaur
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+// documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+// rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+// persons to whom the Software is furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+// Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+// WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+// COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+//
+// This file does not depend on any other. Before including it, define CRT_SAMPLE(uv): the gamma encoded color (vec3) of
+// the picture at uv, where (0, 0) and (1, 1) are its corners. For HLSL, define the GLSL names of types and functions.
+
+// Strength of the red, green and blue stripes, from 0 to 1
+#ifndef CRT_GRILLE
+#define CRT_GRILLE 0.5
+#endif
+
+// Strength of the scanlines, from 0 to 1
+#ifndef CRT_SCANLINES
+#define CRT_SCANLINES 0.85
+#endif
+
+// Horizontal size of the beam, in pixels of the original picture
+#ifndef CRT_SOFTNESS
+#define CRT_SOFTNESS 0.32
+#endif
+
+// Amount of light scattered by the glass, from 0 to 1
+#ifndef CRT_HALATION
+#define CRT_HALATION 0.04
+#endif
+
+vec3 CRTVec3(float value)
+{
+    return vec3(value, value, value);
+}
+
+vec3 CRTToLight(vec3 color)
+{
+    return pow(clamp(color, 0.0, 1.0), CRTVec3(2.4));
+}
+
+vec3 CRTToSignal(vec3 light)
+{
+    return pow(clamp(light, 0.0, 1.0), CRTVec3(1.0 / 2.4));
+}
+
+// Light sent by one scanline at a horizontal position. Pictures of higher resolution are averaged over the line.
+vec3 CRTScanline(float scanline, float x, vec2 resolution)
+{
+    vec3 sum = CRTVec3(0.0);
+    float total = 0.0;
+    for (int i = -2; i <= 2; i++)
+    {
+        float offset = float(i) * 0.36;
+        float weight = exp(-0.5 * offset * offset / (CRT_SOFTNESS * CRT_SOFTNESS));
+        for (int j = 0; j < 3; j++)
+        {
+            vec2 position = vec2(x + offset, scanline + (float(j) + 0.5) / 3.0) / resolution;
+            sum += CRTToLight(CRT_SAMPLE(position)) * weight;
+        }
+        total += weight * 3.0;
+    }
+    return sum / total;
+}
+
+// Spreads a scanline vertically. Brighter beams are wider, so bright lines merge and dark lines stay apart.
+vec3 CRTBeam(vec3 light, float offset)
+{
+    vec3 size = mix(CRTVec3(0.21), CRTVec3(0.47), pow(light, CRTVec3(0.6)));
+    return light * exp(-0.5 * offset * offset / (size * size)) / (size * 2.5066);
+}
+
+// Vertical phosphor stripes with dark gaps, averaged over the output pixel. The mean of each color is 1.
+vec3 CRTGrille(float x, float pitch)
+{
+    vec3 stripes = CRTVec3(0.0);
+    for (int i = 0; i < 4; i++)
+    {
+        float phase = (x + (float(i) - 1.5) / 4.0) / pitch;
+        vec3 offset = abs(fract(CRTVec3(phase + 0.5) - vec3(1.0, 3.0, 5.0) / 6.0) - CRTVec3(0.5));
+        stripes += CRTVec3(1.0) - smoothstep(CRTVec3(0.105), CRTVec3(0.185), offset);
+    }
+    return stripes / (4.0 * 0.29);
+}
+
+// uv: position in the picture, from 0 to 1
+// outputX: horizontal position on the screen, in output pixels
+// outputHeight: height of the picture on the screen, in output pixels
+// resolution: pixels per line and number of lines of the original picture
+vec3 CRTEffect(vec2 uv, float outputX, float outputHeight, vec2 resolution)
+{
+    vec2 position = uv * resolution;
+    float scanline = floor(position.y);
+    vec3 beams = CRTVec3(0.0);
+    vec3 smoothed = CRTVec3(0.0);
+    for (int i = -1; i <= 1; i++)
+    {
+        vec3 scanlineLight = CRTScanline(scanline + float(i), position.x, resolution);
+        float offset = position.y - (scanline + float(i) + 0.5);
+        beams += CRTBeam(scanlineLight, offset);
+        smoothed += scanlineLight * max(0.0, 1.0 - abs(offset));
+    }
+    vec3 light = mix(smoothed, beams, CRT_SCANLINES);
+
+    vec3 glow = CRTVec3(0.0);
+    for (int k = 0; k < 8; k++)
+    {
+        float angle = float(k) * 2.39996;
+        float radius = sqrt((float(k) + 0.5) / 8.0) * 7.0;
+        glow += CRTToLight(CRT_SAMPLE(uv + vec2(cos(angle), sin(angle)) * radius / resolution));
+    }
+    light = mix(light, glow / 8.0, CRT_HALATION);
+
+    // About 480 groups of stripes fit in a 4:3 screen. A group always takes whole pixels, to keep the pattern even.
+    float pitch = max(3.0, floor(outputHeight / 360.0 + 0.5));
+    vec3 grille = CRTGrille(outputX, pitch);
+
+    // The stripes never cost brightness: where they would clip, they get weaker instead. All colors share the same
+    // strength, or the weakest one would draw visible lines over the others.
+    float peak = CRTGrille(pitch / 6.0, pitch).r;
+    float brightest = max(max(light.r, light.g), max(light.b, 0.001));
+    float room = max(1.0 / brightest - 1.0, 0.0) / (peak - 1.0);
+    float strength = CRT_GRILLE * room / pow(pow(CRT_GRILLE, 3.0) + pow(room, 3.0), 1.0 / 3.0);
+
+    return CRTToSignal(light * mix(CRTVec3(1.0), grille, strength));
+}

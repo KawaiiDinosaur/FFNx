@@ -30,9 +30,25 @@ SAMPLER2D(tex_0, 0);
 
 uniform vec4 FSHDRFlags;
 uniform vec4 postprocessingUV;
+uniform vec4 CRTSource;
+uniform vec4 CRTPicture;
 
 #define isHDR FSHDRFlags.x > 0.0
 #define monitorNits FSHDRFlags.y
+
+// CRTSource: left, top, width and height of the picture in the texture
+// CRTPicture: pixels per line, lines, height on the screen in output pixels, enabled
+#define isCRT CRTPicture.w > 0.0
+
+vec3 SampleCRTPicture(vec2 uv)
+{
+	// The texture may be larger than the picture, so stay half a texel away from the border
+	vec2 border = vec2_splat(0.5) / (vec2(textureSize(tex_0, 0)) * abs(CRTSource.zw));
+	return texture2DLod(tex_0, CRTSource.xy + clamp(uv, border, vec2_splat(1.0) - border) * CRTSource.zw, 0.0).rgb;
+}
+
+#define CRT_SAMPLE(uv) SampleCRTPicture(uv)
+#include "FFNx.crt.sh"
 
 void main()
 {
@@ -41,6 +57,8 @@ void main()
 	if (postprocessingUV.x > 0.0)
 		coordinates = gl_FragCoord.xy * postprocessingUV.xy + postprocessingUV.zw;
 	vec4 color = texture2D(tex_0, coordinates);
+	if (isCRT)
+		color.rgb = CRTEffect((coordinates - CRTSource.xy) / CRTSource.zw, gl_FragCoord.x, CRTPicture.z, CRTPicture.xy);
 
 	if (isHDR) {
 		// Dither because we will increase effective bit depth.
