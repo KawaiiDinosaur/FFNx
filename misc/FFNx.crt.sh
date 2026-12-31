@@ -32,7 +32,7 @@
 
 // Horizontal size of the beam, in pixels of the original picture
 #ifndef CRT_SOFTNESS
-#define CRT_SOFTNESS 0.32
+#define CRT_SOFTNESS 0.2
 #endif
 
 vec3 CRTVec3(float value)
@@ -57,7 +57,7 @@ vec3 CRTScanline(float scanline, float x, vec2 resolution)
     float total = 0.0;
     for (int i = -2; i <= 2; i++)
     {
-        float offset = float(i) * 0.36;
+        float offset = float(i) * CRT_SOFTNESS * 1.1;
         float weight = exp(-0.5 * offset * offset / (CRT_SOFTNESS * CRT_SOFTNESS));
         for (int j = 0; j < 3; j++)
         {
@@ -72,7 +72,7 @@ vec3 CRTScanline(float scanline, float x, vec2 resolution)
 // Spreads a scanline vertically. Brighter beams are wider, so bright lines merge and dark lines stay apart.
 vec3 CRTBeam(vec3 light, float offset)
 {
-    vec3 size = mix(CRTVec3(0.21), CRTVec3(0.47), pow(light, CRTVec3(0.6)));
+    vec3 size = mix(CRTVec3(0.21), CRTVec3(0.42), pow(light, CRTVec3(0.6)));
     return light * exp(-0.5 * offset * offset / (size * size)) / (size * 2.5066);
 }
 
