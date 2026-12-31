@@ -70,9 +70,10 @@ vec3 CRTScanline(float scanline, float x, vec2 resolution)
 }
 
 // Spreads a scanline vertically. Brighter beams are wider, so bright lines merge and dark lines stay apart.
-vec3 CRTBeam(vec3 light, float offset)
+// widest: size of the brightest beam.
+vec3 CRTBeam(vec3 light, float offset, float widest)
 {
-    vec3 size = mix(CRTVec3(0.21), CRTVec3(0.42), pow(light, CRTVec3(0.6)));
+    vec3 size = mix(CRTVec3(0.21), CRTVec3(widest), pow(light, CRTVec3(0.6)));
     return light * exp(-0.5 * offset * offset / (size * size)) / (size * 2.5066);
 }
 
@@ -99,13 +100,15 @@ vec3 CRTEffect(vec2 uv, float outputX, float outputHeight, vec2 resolution, floa
 {
     vec2 position = uv * resolution;
     float scanline = floor(position.y);
+    // A narrow beam needs more light than white to keep the brightness, so bright lines only stay apart when there is room
+    float widest = mix(0.42, 0.34, clamp((maxLight - 1.0) / 1.25, 0.0, 1.0));
     vec3 beams = CRTVec3(0.0);
     vec3 smoothed = CRTVec3(0.0);
     for (int i = -1; i <= 1; i++)
     {
         vec3 scanlineLight = CRTScanline(scanline + float(i), position.x, resolution);
         float offset = position.y - (scanline + float(i) + 0.5);
-        beams += CRTBeam(scanlineLight, offset);
+        beams += CRTBeam(scanlineLight, offset, widest);
         smoothed += scanlineLight * max(0.0, 1.0 - abs(offset));
     }
     vec3 light = mix(smoothed, beams, CRT_SCANLINES);
