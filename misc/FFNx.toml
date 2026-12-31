@@ -762,6 +762,14 @@ ff7_field_center = true
 #~~~~~~~~~~~~~~~~~~~~~~~~
 ff7_field_autosize_text_box = 0
 
+# FIELD hold OK to advance dialogues
+#~~~~~~~~~~~~~~~~~~~~~~~~
+# Hold the OK button to go through dialogues in FIELD mode, instead of pressing it for every page.
+# Each page stays on the screen for a third of a second after its text is complete.
+# Questions still need a new press. Battles, menus and the world map are not affected.
+#~~~~~~~~~~~~~~~~~~~~~~~~
+ff7_field_hold_ok_to_advance = false
+
 # BATTLE autosize text box
 #~~~~~~~~~~~~~~~~~~~~~~~~
 # Automatically fit the width of battle help and dialogue windows to their text.

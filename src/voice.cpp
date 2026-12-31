@@ -28,6 +28,8 @@
 #include "patch.h"
 #include "utils.h"
 
+#include "ff7/field/dialog_hold.h"
+#include "ff7/field/utils.h"
 #include "ff8/engine.h"
 #include "ff8/kernel_magic.h"
 #include "ff8/kernel.h"
@@ -544,6 +546,25 @@ int opcode_voice_message()
     if (enable_steam_achievements)
     {
         g_FF7SteamAchievements->unlockAchievementByDialogEvent(*common_externals.current_field_id, dialog_id);
+    }
+
+    if (ff7_field_hold_ok_to_advance)
+    {
+        static std::map<int, ff7::field::DialogHold> dialog_holds;
+        constexpr int ok_button = 0x20;
+        constexpr int delay = 10; // A third of a second
+
+        auto *field = *ff7_externals.field_global_object_ptr;
+        const bool held = field->special_current_key_input_status & ok_button;
+        if (dialog_holds[window_id].update(message_current_opcode, held, delay * get_frame_multiplier()))
+        {
+            // Only this window sees the new press
+            const uint32_t pressed = field->field_80;
+            field->field_80 |= ok_button;
+            const int result = opcode_old_message();
+            field->field_80 = pressed;
+            return result;
+        }
     }
 
     return opcode_old_message();

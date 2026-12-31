@@ -159,6 +159,7 @@ extern bool ff7_footsteps;
 extern bool ff7_always_capture_input;
 extern bool ff7_field_center;
 extern long ff7_field_autosize_text_box;
+extern bool ff7_field_hold_ok_to_advance;
 extern bool ff7_battle_autosize_text_box;
 extern bool ff7_japanese_text;
 extern bool enable_analogue_controls;

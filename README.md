@@ -12,6 +12,7 @@ This is a personal project. It is not made or supported by the FFNx team, so ple
 - **60 FPS battles with the original poses**, without extra animation files
 - **Optional PS1 wobble and texture warping** on 3D graphics, at any resolution (`ff7_psx_wobble = true`)
 - **Optional CRT shader** that simulates a TV with an aperture grille, and can be turned off in menus only (`ff7_crt_shader = true`)
+- **Optional hold to advance field dialogues**, without affecting questions, battles or menus (`ff7_field_hold_ok_to_advance = true`)
 - **60 FPS in battles only**, with fields and the world map at their original frame rate
 - **No more overlapping letters** after `M`, `W`, `m` and `w` in the 2026 edition
 - **Battle animation waits keep their full length** at 30 and 60 FPS

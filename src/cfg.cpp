@@ -141,6 +141,7 @@ bool ff7_footsteps;
 bool ff7_always_capture_input;
 bool ff7_field_center;
 long ff7_field_autosize_text_box;
+bool ff7_field_hold_ok_to_advance;
 bool ff7_battle_autosize_text_box;
 bool ff7_japanese_text;
 bool enable_analogue_controls;
@@ -333,6 +334,7 @@ void read_cfg()
     ff7_always_capture_input = config["ff7_always_capture_input"].value_or(false);
     ff7_field_center = config["ff7_field_center"].value_or(true);
     ff7_field_autosize_text_box = config["ff7_field_autosize_text_box"].value_or(0);
+    ff7_field_hold_ok_to_advance = config["ff7_field_hold_ok_to_advance"].value_or(false);
     ff7_battle_autosize_text_box = config["ff7_battle_autosize_text_box"].value_or(false);
     ff7_multibyte_font = config["ff7_multibyte_font"].value_or(false);
     ff7_japanese_text = config["ff7_japanese_text"].value_or(false);
