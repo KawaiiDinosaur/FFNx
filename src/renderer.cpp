@@ -210,7 +210,7 @@ void Renderer::setTextureFlagsUniforms()
     internalState.PSXTexture = {1.0f, 1.0f, 0.0f, 0.0f};
     if (!ff8 && ff7_psx_mode && internalState.bIsTexture && !internalState.bIsFBTexture && textureOrigin == 0 && current_state.texture_set && !current_state.fb_texture && getmode_cached()->driver_mode == MODE_BATTLE)
     {
-        const ff7_tex_header *tex_header = reinterpret_cast<const ff7_texture_set *>(current_state.texture_set)->tex_header;
+        const auto *tex_header = reinterpret_cast<const ff7_tex_header *>(reinterpret_cast<const ff7_texture_set *>(current_state.texture_set)->tex_header);
         if (tex_header && tex_header->tex_format.width > 1 && tex_header->tex_format.height > 1)
             internalState.PSXTexture = {static_cast<float>(tex_header->tex_format.width), static_cast<float>(tex_header->tex_format.height), 1.0f, 0.0f};
     }
