@@ -23,13 +23,16 @@
 #include <toml++/toml.h>
 #include <algorithm>
 #include <cmath>
+#include <sstream>
 
 #include "cfg.h"
 #include "common.h"
 #include "globals.h"
 #include "log.h"
+#include "utils.h"
 
 #define FFNX_CFG_FILE "FFNx.toml"
+#define FFNX_USER_CFG_FILE "FFNx.user.toml"
 
 // configuration variables with their default values
 std::string mod_path;
@@ -206,24 +209,42 @@ static double controller_deadzone(const char *name, double value)
     return value;
 }
 
-void read_cfg()
+static toml::table parse_cfg_file(const char *filename, const char *fallback)
 {
-    toml::parse_result config;
-
     try
     {
-        config = toml::parse_file(FFNX_CFG_FILE);
+        return toml::parse_file(filename);
     }
     catch (const toml::parse_error &err)
     {
-        ffnx_warning("Parse error while opening the file " FFNX_CFG_FILE ". Will continue with the default settings.\n");
+        ffnx_warning("Parse error while opening the file %s. Will continue with %s.\n", filename, fallback);
         ffnx_warning("%s (Line %u Column %u)\n", err.what(), err.source().begin.line, err.source().begin.column);
 
         char tmp[1024]{0};
-        sprintf(tmp, "%s (Line %u Column %u)\n\nWill continue with safe default settings.", err.what(), err.source().begin.line, err.source().begin.column);
+        snprintf(tmp, sizeof(tmp), "%s: %s (Line %u Column %u)\n\nWill continue with %s.", filename, err.what(), err.source().begin.line, err.source().begin.column, fallback);
         MessageBoxA(gameHwnd, tmp, "Configuration issue detected!", MB_ICONWARNING | MB_OK);
+    }
 
-        config = toml::parse("");
+    return toml::table();
+}
+
+void read_cfg()
+{
+    toml::table config = parse_cfg_file(FFNX_CFG_FILE, "safe default settings");
+
+    // Optional file with the settings of the user, which is not included in releases, so updates never replace it
+    if (fileExists(FFNX_USER_CFG_FILE))
+    {
+        const toml::table user_config = parse_cfg_file(FFNX_USER_CFG_FILE, "the settings of " FFNX_CFG_FILE);
+
+        for (const auto &[key, value] : user_config)
+        {
+            std::ostringstream text;
+            value.visit([&text](const auto &node) { text << node; });
+            ffnx_info("%s: %s = %s\n", FFNX_USER_CFG_FILE, std::string(key.str()).c_str(), text.str().c_str());
+
+            config.insert_or_assign(key, value);
+        }
     }
 
     // Read config values
