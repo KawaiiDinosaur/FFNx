@@ -19,6 +19,10 @@
 //
 // This file does not depend on any other. Before including it, define CRT_SAMPLE(uv): the gamma encoded color (vec3) of
 // the picture at uv, where (0, 0) and (1, 1) are its corners. For HLSL, define the GLSL names of types and functions.
+//
+// CRT_SAMPLE is also called with positions slightly outside of the picture, so it must clamp them to the border. Use
+// nearest filtering when the picture has the original resolution, or the neighbor lines get mixed before the scanlines
+// are drawn. Use linear filtering when its resolution is higher.
 
 // Strength of the red, green and blue stripes, from 0 to 1
 #ifndef CRT_GRILLE
@@ -58,7 +62,7 @@ vec3 CRTScanline(float scanline, float x, vec2 resolution)
     for (int i = -2; i <= 2; i++)
     {
         float offset = float(i) * CRT_SOFTNESS * 1.1;
-        float weight = exp(-0.5 * offset * offset / (CRT_SOFTNESS * CRT_SOFTNESS));
+        float weight = exp(-0.605 * float(i * i)); // Gaussian with a deviation of CRT_SOFTNESS
         for (int j = 0; j < 3; j++)
         {
             vec2 position = vec2(x + offset, scanline + (float(j) + 0.5) / 3.0) / resolution;
@@ -96,6 +100,7 @@ vec3 CRTGrille(float x, float pitch)
 // resolution: pixels per line and number of lines of the original picture
 // maxLight: light of the brightest color the screen can show, where white is 1. Use 1 for SDR. In HDR, a higher value
 //           keeps the stripes and the scanlines visible on bright colors, and the result can be greater than 1.
+// Returns a gamma encoded color, also in HDR. Convert it to linear light before encoding it for an HDR output.
 vec3 CRTEffect(vec2 uv, float outputX, float outputHeight, vec2 resolution, float maxLight)
 {
     vec2 position = uv * resolution;
@@ -122,7 +127,8 @@ vec3 CRTEffect(vec2 uv, float outputX, float outputHeight, vec2 resolution, floa
     float peak = CRTGrille(pitch / 6.0, pitch).r;
     float brightest = max(max(light.r, light.g), max(light.b, 0.001));
     float room = max(maxLight / brightest - 1.0, 0.0) / (peak - 1.0);
-    float strength = CRT_GRILLE * room / pow(pow(CRT_GRILLE, 3.0) + pow(room, 3.0), 1.0 / 3.0);
+    float cubes = CRT_GRILLE * CRT_GRILLE * CRT_GRILLE + room * room * room;
+    float strength = CRT_GRILLE * room / pow(max(cubes, 0.000001), 1.0 / 3.0);
 
     return CRTToSignal(light * mix(CRTVec3(1.0), grille, strength), maxLight);
 }
