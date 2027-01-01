@@ -108,6 +108,30 @@ void GameHacks::toggleAutoText()
     holdInput();
 }
 
+void GameHacks::toggleCRTShader()
+{
+    if (ff8)
+        return;
+
+    ff7_crt_shader = !ff7_crt_shader;
+
+    show_popup_msg(TEXTCOLOR_LIGHT_BLUE, "CRT shader: %s", ff7_crt_shader ? "ENABLED" : "DISABLED");
+
+    holdInput();
+}
+
+void GameHacks::togglePSXWobble()
+{
+    if (ff8)
+        return;
+
+    ff7_psx_wobble = !ff7_psx_wobble;
+
+    show_popup_msg(TEXTCOLOR_LIGHT_BLUE, "PSX wobble: %s", ff7_psx_wobble ? "ENABLED" : "DISABLED");
+
+    holdInput();
+}
+
 void GameHacks::skipMovies()
 {
     if (!ff8)
@@ -161,6 +185,8 @@ void GameHacks::init()
 void GameHacks::processKeyboardInput(UINT msg, WPARAM wParam, LPARAM lParam)
 {
     isKeyboardShortcutMode = false;
+    // Windows repeats the message while the key is held
+    const bool is_key_repeated = (lParam & (1 << 30)) != 0;
     switch (msg)
     {
     case WM_KEYDOWN:
@@ -175,6 +201,10 @@ void GameHacks::processKeyboardInput(UINT msg, WPARAM wParam, LPARAM lParam)
             case 'B':
                 toggleBattleMode();
                 break;
+            case 'C':
+                if (!is_key_repeated)
+                    toggleCRTShader();
+                break;
             case 'M':
                 toggleMusicOnBattlePause();
                 break;
@@ -186,6 +216,10 @@ void GameHacks::processKeyboardInput(UINT msg, WPARAM wParam, LPARAM lParam)
                 break;
             case 'T':
                 toggleAutoText();
+                break;
+            case 'W':
+                if (!is_key_repeated)
+                    togglePSXWobble();
                 break;
             case VK_UP:
                 increaseSpeedhack();

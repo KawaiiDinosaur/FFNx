@@ -59,6 +59,10 @@ class GameHacks
     // VOICE AUTO TEXT
     void toggleAutoText();
 
+    // FF7 PSX STYLE
+    void toggleCRTShader();
+    void togglePSXWobble();
+
   public:
     void init();
 
