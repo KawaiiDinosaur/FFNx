@@ -13,6 +13,8 @@ This is a personal project. It is not made or supported by the FFNx team, so ple
 - **Optional PS1 wobble and texture warping** on 3D graphics, at any resolution (`ff7_psx_wobble = true`)
 - **Optional CRT shader** that simulates a TV with an aperture grille, and can be turned off in menus only (`ff7_crt_shader = true`)
 - **Optional hold to advance field dialogues**, without affecting questions, battles or menus (`ff7_field_hold_ok_to_advance = true`)
+- **Shortcuts to compare the effects while playing**: `CTRL + C` for the CRT shader and `CTRL + W` for the wobble
+- **Your own settings file**, which updates never replace (`FFNx.user.toml`)
 - **60 FPS in battles only**, with fields and the world map at their original frame rate
 - **No more overlapping letters** after `M`, `W`, `m` and `w` in the 2026 edition
 - **Battle animation waits keep their full length** at 30 and 60 FPS
@@ -23,12 +25,14 @@ See the [changelog](Changelog.md) for details.
 ## How to use it
 
 1. Install it like FFNx: see [How to Install](docs/how_to_install.md), but use the files built from this repository.
-2. Set these options in `FFNx.toml`:
+2. Create a text file called `FFNx.user.toml` next to `FFNx.toml`, with the options you want to change:
 
    ```toml
    ff7_fps_limiter = 4
    ff7_battle_animation_fps = 15
    ```
+
+   These options replace the ones of `FFNx.toml`, so you can install a new version over the old one without losing your settings.
 
 3. Keep the **original battle animation files**. Do not combine this with 30/60 FPS or 15 FPS battle animation mods, because they change the same animations.
 

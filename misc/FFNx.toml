@@ -1,4 +1,9 @@
 # FFNx config file
+#
+# To keep your settings when you update, leave this file as it is and create another one called FFNx.user.toml next to it.
+# Write there only the options you want to change, for example:
+#   ff7_crt_shader = true
+# The options of FFNx.user.toml replace the ones of this file. FFNx.log shows which ones were used.
 
 ###############################################################################
 # COMMON OPTIONS FOR BOTH FF7 AND FF8
@@ -828,6 +833,7 @@ ff7_psx_crop_overscan = true
 # - Wobble: vertices snap to whole pixels of the original resolution, so models and scenery shake slightly when they move
 # - Warp: textures are mapped without perspective correction, so they bend on surfaces seen at an angle
 # Works with or without ff7_psx_mode. Texts, menus, movies and field backgrounds are not affected.
+# Press CTRL + W to turn it on or off while playing. This does not change the value below.
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ff7_psx_wobble = false
 
@@ -836,6 +842,7 @@ ff7_psx_wobble = false
 # Simulate a TV with an aperture grille: vertical color stripes, and scanlines that get thinner in dark areas.
 # Works with or without ff7_psx_mode. The picture is always reduced to the 240 lines of the original game.
 # Looks best on 1440p and 4K screens. It has no effect when the picture is less than 720 pixels high.
+# Press CTRL + C to turn it on or off while playing. This does not change the value below.
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ff7_crt_shader = false
 

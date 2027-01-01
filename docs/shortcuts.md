@@ -86,6 +86,22 @@ Shortcuts:
 
 - Keyboard Shortcut: `CTRL + T`
 
+### CRT Shader ( FF7 only! )
+
+Turn the CRT shader on or off while playing. The next time the game starts, it uses the value of `ff7_crt_shader` again.
+
+Shortcuts:
+
+- Keyboard Shortcut: `CTRL + C`
+
+### PSX Wobble ( FF7 only! )
+
+Turn the PSX vertex wobble and texture warping on or off while playing. The next time the game starts, it uses the value of `ff7_psx_wobble` again.
+
+Shortcuts:
+
+- Keyboard Shortcut: `CTRL + W`
+
 ### Esc Menu ( FF8 only! )
 
 This will pause the game in field, world map and battle, and show a menu to return to the game, restart it (soft reset) or exit it.
