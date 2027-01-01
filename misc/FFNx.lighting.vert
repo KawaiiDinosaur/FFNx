@@ -33,6 +33,7 @@ uniform mat4 invViewMatrix;
 uniform vec4 VSFlags;
 uniform vec4 WMFlags;
 uniform vec4 PSXWobble;
+uniform vec4 PSXTexture;
 uniform vec4 lightingDebugData;
 uniform vec4 gameLightingFlags;
 uniform vec4 gameGlobalLightColor;
@@ -56,6 +57,7 @@ uniform mat4 boneMatrices[MAX_BONE_MATRICES];
 #define isNotTexture VSFlags.w == 0.0
 
 #define isPSXWobble PSXWobble.z > 0.0
+#define isPSXTexelRounding PSXTexture.z > 0.0 && !(isTLVertex)
 
 #define isApplySphericalWorld WMFlags.x > 0.0
 #define sphericaWorldRadiusScale WMFlags.x
@@ -136,6 +138,12 @@ void main()
         if (isFBTexture) coords.y = 1.0 - coords.y;
     #endif
 #endif
+
+    if (isPSXTexelRounding)
+    {
+        coords.x = RoundToPSXTexel(coords.x, PSXTexture.x);
+        coords.y = RoundToPSXTexel(coords.y, PSXTexture.y);
+    }
 
     gl_Position = pos;
     if (WMFlags.z < 0.5 && !(isPSXFieldFacial)) color.rgb = toLinear(color.rgb);

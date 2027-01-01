@@ -205,6 +205,19 @@ void Renderer::setTextureFlagsUniforms()
         ffnx_trace("%s: FSTexFlags XYZW(isNmlTextureLoaded %f, isPbrTextureLoaded %f, isIblTextureLoaded %f, textureOriginBits %f)\n", __func__, internalState.FSTexFlags[0], internalState.FSTexFlags[1], internalState.FSTexFlags[2], internalState.FSTexFlags[3]);
 
     setUniform(RendererUniform::FS_TEX_FLAGS, internalState.FSTexFlags.data());
+
+    // Size of the original texture, only for 3D graphics in battle (the shader skips 2D ones)
+    internalState.PSXTexture = {1.0f, 1.0f, 0.0f, 0.0f};
+    if (!ff8 && ff7_psx_mode && internalState.bIsTexture && !internalState.bIsFBTexture && textureOrigin == 0 && current_state.texture_set && !current_state.fb_texture && getmode_cached()->driver_mode == MODE_BATTLE)
+    {
+        const ff7_tex_header *tex_header = reinterpret_cast<const ff7_texture_set *>(current_state.texture_set)->tex_header;
+        if (tex_header && tex_header->tex_format.width > 1 && tex_header->tex_format.height > 1)
+            internalState.PSXTexture = {static_cast<float>(tex_header->tex_format.width), static_cast<float>(tex_header->tex_format.height), 1.0f, 0.0f};
+    }
+    if (uniform_log)
+        ffnx_trace("%s: PSXTexture XYZW(width %f, height %f, enabled %f, NULL)\n", __func__, internalState.PSXTexture[0], internalState.PSXTexture[1], internalState.PSXTexture[2]);
+
+    setUniform(RendererUniform::PSX_TEXTURE, internalState.PSXTexture.data());
 }
 
 void Renderer::setLightingUniforms()
@@ -1171,6 +1184,7 @@ void Renderer::init()
     bgfxUniformHandles[RendererUniform::WM_FLAGS] = createUniform("WMFlags", bgfx::UniformType::Vec4);
     bgfxUniformHandles[RendererUniform::PSX_WORLD_DITHER] = createUniform("PSXWorldDither", bgfx::UniformType::Vec4);
     bgfxUniformHandles[RendererUniform::PSX_WOBBLE] = createUniform("PSXWobble", bgfx::UniformType::Vec4);
+    bgfxUniformHandles[RendererUniform::PSX_TEXTURE] = createUniform("PSXTexture", bgfx::UniformType::Vec4);
     bgfxUniformHandles[RendererUniform::TIME_COLOR] = createUniform("TimeColor", bgfx::UniformType::Vec4);
     bgfxUniformHandles[RendererUniform::TIME_DATA] = createUniform("TimeData", bgfx::UniformType::Vec4);
 

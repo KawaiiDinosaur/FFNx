@@ -13,6 +13,8 @@
 - Core: Add `ff7_field_hold_ok_to_advance` to go through field dialogues while the OK button is held
 - Renderer: Add `ff7_crt_shader` to simulate a TV with an aperture grille, `ff7_crt_menus` to choose if menus use it, and `ff7_crt_hdr_peak_nits` to use the extra brightness of HDR monitors
 - Renderer: Add `ff7_psx_wobble` to reproduce the vertex snapping and affine texture mapping of the PSX
+- Renderer: Read the battle textures like the PSX when `ff7_psx_mode` is enabled, so the ground pieces of the battle stages meet
+- Renderer: Snap vertices to the same pixels as the PSX when `ff7_psx_wobble` is enabled
 - Renderer: Add the shortcuts `CTRL + C` and `CTRL + W` to turn the CRT shader and the PSX wobble on or off while playing
 - Core: Fix letters overlapping after `M`, `W`, `m` and `w` with the `WINDOW.BIN` of the 2026 rerelease
 - Core: Fix battle animation script waits longer than 4 seconds being cut short at 60 FPS

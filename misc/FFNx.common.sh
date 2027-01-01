@@ -226,13 +226,30 @@ vec3 ApplySphericalWorld(vec3 viewPosition, float radiusScale)
 // Keep in sync with src/renderer.h
 #define MAX_BONE_MATRICES 255
 
-// PSX wobble: the GTE outputs whole pixels. size is the viewport size in pixels of the original resolution.
+// PSX wobble: the GTE truncates to whole pixels, and the GPU samples at the corner of a pixel instead of its center, hence
+// the 0.5 added after. size is the viewport size in pixels of the original resolution. The small bias keeps vertices that
+// lie exactly on a pixel, like the ones in the middle of the screen, from flickering between two of them.
 vec4 SnapToPSXPixel(vec4 position, vec2 size)
 {
     if (position.w <= 0.0) return position;
     vec2 halfSize = size * 0.5;
-    position.xy = floor(position.xy / position.w * halfSize + vec2_splat(0.5)) / halfSize * position.w;
+    vec2 pixel = vec2(position.x, -position.y) / position.w * halfSize;
+    pixel = floor(pixel + vec2_splat(0.015625)) + vec2_splat(0.5);
+    position.xy = vec2(pixel.x, -pixel.y) / halfSize * position.w;
     return position;
+}
+
+// PSX texel rounding: the GPU rounds a coordinate to the nearest texel, while nearest filtering drops its fraction, which
+// is like being half a texel behind. Textures used in different directions then do not meet where models touch.
+// size is the texture size in texels. The PC files already moved the first and the last texels by half a texel inwards.
+float RoundToPSXTexel(float coordinate, float size)
+{
+    float texel = coordinate * size;
+    if (abs(texel - 0.5) < 0.05) return coordinate;
+    if (abs(texel - (size - 1.5)) < 0.05) return (size - 0.5) / size;
+    // Not possible on PSX: a coordinate at the very end of the texture must not wrap to its start
+    if (texel > size - 1.0 && texel <= size) return min(texel + 0.5, size - 0.01) / size;
+    return (texel + 0.5) / size;
 }
 
 // PSX warp: the GPU maps textures linearly in screen space. The hardware interpolates (coordinates * w) and w with

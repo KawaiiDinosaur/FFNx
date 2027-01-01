@@ -52,12 +52,14 @@ uniform mat4 boneMatrices[MAX_BONE_MATRICES];
 uniform vec4 VSFlags;
 uniform vec4 WMFlags;
 uniform vec4 PSXWobble;
+uniform vec4 PSXTexture;
 
 #define isTLVertex VSFlags.x > 0.0
 #define blendMode VSFlags.y
 #define isFBTexture VSFlags.z > 0.0
 
 #define isPSXWobble PSXWobble.z > 0.0
+#define isPSXTexelRounding PSXTexture.z > 0.0 && !(isTLVertex)
 
 #define isApplySphericalWorld WMFlags.x > 0.0
 #define sphericaWorldRadiusScale  WMFlags.x
@@ -135,6 +137,12 @@ void main()
         if (isFBTexture) coords.y = 1.0 - coords.y;
     #endif
 #endif
+
+    if (isPSXTexelRounding)
+    {
+        coords.x = RoundToPSXTexel(coords.x, PSXTexture.x);
+        coords.y = RoundToPSXTexel(coords.y, PSXTexture.y);
+    }
 
     gl_Position = pos;
     v_color0 = color;
