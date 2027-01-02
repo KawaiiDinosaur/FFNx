@@ -38,6 +38,7 @@ uniform vec4 FSTexFlags;
 uniform vec4 WMFlags;
 uniform vec4 PSXWorldDither;
 uniform vec4 PSXWobble;
+uniform vec4 PSXTexture;
 
 uniform vec4 lightingSettings;
 uniform vec4 lightingDebugData;
@@ -149,6 +150,7 @@ void main()
 
         // This stanza pertains to textures on 3D objects if advanced lighting is enabled
         vec4 texture_color = texture2D(tex_0, texcoord0);
+        if (PSXTexture.z > 0.0) texture_color.rgb = RestorePSXBlack(texture_color.rgb);
 
         if (isFBTexture) texture_color.a = 1.0;
 

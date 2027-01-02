@@ -42,6 +42,7 @@ uniform vec4 FSTexFlags;
 uniform vec4 WMFlags;
 uniform vec4 PSXWorldDither;
 uniform vec4 PSXWobble;
+uniform vec4 PSXTexture;
 uniform vec4 TimeColor;
 uniform vec4 TimeData;
 uniform vec4 gameLightingFlags;
@@ -155,6 +156,7 @@ void main()
 
         // This stanza pertains to 2D textures (aside from YUV movies) and textures on 3D objects if advanced lighting is disabled
         vec4 texture_color = texture2D(tex_0, texcoord0);
+        if (PSXTexture.z > 0.0 && !(isTLVertex)) texture_color.rgb = RestorePSXBlack(texture_color.rgb);
         if (isPSXWorldMeteor) texture_color = FilterPSXWorldMeteorEdge(texture_color, texcoord0);
 
         // Captured RGB surfaces have no alpha, regardless of render-target alpha.

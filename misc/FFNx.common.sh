@@ -252,6 +252,15 @@ float RoundToPSXTexel(float coordinate, float size)
     return (texel + 0.5) / size;
 }
 
+// The PC battle textures have a dark gray, (17, 17, 17), in place of every opaque black of the PSX ones. It is the only color
+// that the 15-bit palettes of the PSX can not produce, so it never is a real gray. textureColor is linear.
+vec3 RestorePSXBlack(vec3 textureColor)
+{
+    vec3 difference = abs(toGamma(textureColor) * 255.0 - vec3_splat(17.0));
+    if (max(max(difference.r, difference.g), difference.b) < 0.5) return vec3_splat(0.0);
+    return textureColor;
+}
+
 // PSX warp: the GPU maps textures linearly in screen space. The hardware interpolates (coordinates * w) and w with
 // perspective correction, so their ratio is linear in screen space again on every rendering backend.
 // The GTE also saturates its division when a vertex is closer than half of the projection distance. The same limit keeps
