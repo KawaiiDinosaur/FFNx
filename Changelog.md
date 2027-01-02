@@ -14,6 +14,7 @@
 - Renderer: Add `ff7_crt_shader` to simulate a TV with an aperture grille, `ff7_crt_menus` to choose if menus use it, and `ff7_crt_hdr_peak_nits` to use the extra brightness of HDR monitors
 - Renderer: Add `ff7_psx_wobble` to reproduce the vertex snapping and affine texture mapping of the PSX
 - Renderer: Read the battle textures like the PSX when `ff7_psx_mode` is enabled, so the ground pieces of the battle stages meet
+- Renderer: Restore PSX blending for the hole under Titan, the wind, portal and lance glow of Odin's Gunge Lance, and the dark border of Neo Bahamut's sky ( https://github.com/julianxhokaxhiu/FFNx/issues/1069 )
 - Renderer: Restore the black color of the battle textures, which is dark gray on PC, when `ff7_psx_mode` is enabled
 - Renderer: Snap vertices to the same pixels as the PSX when `ff7_psx_wobble` is enabled
 - Renderer: Add the shortcuts `CTRL + C` and `CTRL + W` to turn the CRT shader and the PSX wobble on or off while playing

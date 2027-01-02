@@ -339,6 +339,22 @@ void draw_opaque_effect_resources(int advance, int pass, int *resources)
     draw_effect_resources(advance, pass, resources);
 }
 
+// Every effect has a table of resources: 20 bytes each, with the flags first and then the file name.
+// The lowest 3 bits are the blend mode (see RendererBlendMode), and 4 or more is opaque.
+void set_effect_resource_blend_mode(uint32_t load_resources, uint32_t index, const char *name, RendererBlendMode blend_mode)
+{
+    const uint32_t resource = get_absolute_value(load_resources, 0x2C) + index * 20;
+    const uint32_t flags = *reinterpret_cast<const uint32_t *>(resource);
+
+    if (_stricmp(*reinterpret_cast<const char *const *>(resource + 4), name) != 0)
+    {
+        ffnx_error("Battle effects: resource %s does not match executable version %u\n", name, version);
+        return;
+    }
+
+    patch_code_dword(resource, (flags & ~7u) | static_cast<uint32_t>(blend_mode));
+}
+
 byte pandora_box_visibility_flags[10];
 effect100_data *(*pandora_box_native_main_loop)();
 
@@ -466,6 +482,22 @@ void battle_hook_init()
     // Only the CIRCLE ground-hole model is subtractive; Ifrit's flames remain additive.
     uint32_t ifrit_ground_flags = *reinterpret_cast<const uint32_t *>(ifrit_resources);
     patch_code_dword(ifrit_resources, (ifrit_ground_flags & ~7u) | 2u);
+
+    // These models fade to black at their edges, which only blends with the scene when added to it or subtracted from it.
+    const uint32_t titan_main = get_relative_call(ff7_externals.run_summon_animations_5C0E4B, 0x355);
+    const uint32_t odin_gunge_main = get_relative_call(ff7_externals.run_summon_animations_5C0E4B, 0x3DD);
+
+    // Titan: the hole in the ground was additive, so it was light instead of black
+    set_effect_resource_blend_mode(get_relative_call(titan_main, 0x7E), 0, "GROUND_3.RSD", RendererBlendMode::BLEND_SUB);
+
+    // Odin's Gunge Lance: the wind, the portal and the glow of the lance were opaque. The shaft of the lance (GUNG.rsd) is solid.
+    const uint32_t odin_gunge_load_resources = get_relative_call(get_relative_call(odin_gunge_main, 0x7F), 0x10);
+    set_effect_resource_blend_mode(odin_gunge_load_resources, 2, "wind_1.rsd", RendererBlendMode::BLEND_ADD);
+    set_effect_resource_blend_mode(odin_gunge_load_resources, 8, "01.rsd", RendererBlendMode::BLEND_SUB);
+    set_effect_resource_blend_mode(odin_gunge_load_resources, 11, "yari_1.rsd", RendererBlendMode::BLEND_ADD);
+
+    // Neo Bahamut: the dark border around the sky was additive, so it was white
+    set_effect_resource_blend_mode(get_relative_call(ff7_externals.run_bahamut_neo_main_48C2A1, 0x350), 4, "MASK.RSD", RendererBlendMode::BLEND_SUB);
 }
 
 void magic_thread_start(void (*func)())
